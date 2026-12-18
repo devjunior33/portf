@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Développeur - Expérience Interactive</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- SDK Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#0d0d15',
+                            card: '#161625',
+                            accent: '#ff007f',
+                            secondary: '#00f3ff',
+                            text: '#e2e8f0'
+                        },
+                        matrix: {
+                            bg: '#050a05',
+                            card: '#0d1a0d',
+                            accent: '#00ff41',
+                            secondary: '#008f11',
+                            text: '#00ff41'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.8); }
+
+        body.theme-modern {
+            --bg-color: #0f172a; --card-bg: #1e293b; --accent-color: #3b82f6;
+            --accent-hover: #2563eb; --text-main: #f8fafc; --text-muted: #94a3b8;
+            --border-color: #334155; font-family: 'Inter', sans-serif;
+        }
+        body.theme-cyberpunk {
+            --bg-color: #0c0814; --card-bg: #171026; --accent-color: #ff007f;
+            --accent-hover: #e00070; --text-main: #ffffff; --text-muted: #a78bfa;
+            --border-color: #00f3ff; font-family: 'Inter', sans-serif;
+        }
+        body.theme-matrix {
+            --bg-color: #020b02; --card-bg: #081808; --accent-color: #00ff41;
+            --accent-hover: #00cc33; --text-main: #00ff41; --text-muted: #008f11;
+            --border-color: #005500; font-family: 'Fira Code', monospace;
+        }
+        body.theme-ocean {
+            --bg-color: #071b2b; --card-bg: #0d2b43; --accent-color: #22d3ee;
+            --accent-hover: #06b6d4; --text-main: #e6f7ff; --text-muted: #9ac5d8;
+            --border-color: #164e63; font-family: 'Inter', sans-serif;
+        }
+        body.theme-sunset {
+            --bg-color: #241225; --card-bg: #3b1f32; --accent-color: #fb923c;
+            --accent-hover: #f97316; --text-main: #fff4e8; --text-muted: #f2b7a0;
+            --border-color: #854d3d; font-family: 'Inter', sans-serif;
+        }
+        body.theme-forest {
+            --bg-color: #10251b; --card-bg: #193529; --accent-color: #4ade80;
+            --accent-hover: #22c55e; --text-main: #ecfdf5; --text-muted: #a7cbb8;
+            --border-color: #326047; font-family: 'Inter', sans-serif;
+        }
+        body.theme-savane {
+            --bg-color: #281b0e; --card-bg: #3b2916; --accent-color: #fbbf24;
+            --accent-hover: #f59e0b; --text-main: #fff7df; --text-muted: #d6b88a;
+            --border-color: #78552c; font-family: 'Inter', sans-serif;
+        }
+        body.theme-light {
+            --bg-color: #f4f7fb; --card-bg: #ffffff; --accent-color: #2563eb;
+            --accent-hover: #1d4ed8; --text-main: #172033; --text-muted: #64748b;
+            --border-color: #dbe3ee; font-family: 'Inter', sans-serif;
+        }
+        body.theme-light .themed-card,
+        body.theme-light .themed-card input,
+        body.theme-light .themed-card textarea,
+        body.theme-light .themed-card select { color: var(--text-main); }
+        body.theme-light .bg-black\/20,
+        body.theme-light .bg-black\/40,
+        body.theme-light .bg-black\/80 { background-color: #eef2f8; }
+        body.theme-light .text-white { color: #ffffff; }
+        body.theme-light header { background-color: rgba(255, 255, 255, 0.88); }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .themed-card { background-color: var(--card-bg); border: 1px solid var(--border-color); }
+        .themed-accent { color: var(--accent-color); }
+        .themed-bg-accent { background-color: var(--accent-color); }
+        .themed-border { border-color: var(--border-color); }
+        .simulation-log { min-height: 76px; max-height: 130px; overflow-y: auto; white-space: pre-line; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body class="theme-modern min-h-screen flex flex-col justify-between selection:bg-blue-500 selection:text-white">
+
+    <!-- Onboarding Modal -->
+    <div id="onboarding-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-opacity duration-500">
+        <div class="themed-card w-full max-w-xl rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden transition-all duration-300 transform scale-100">
+            <div class="flex items-center justify-between pb-4 mb-6 border-b themed-border">
+                <div class="flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span class="text-xs font-mono ml-2 opacity-70">init_visitor_experience.sh</span>
+                </div>
+                <button id="skip-onboarding" onclick="finishOnboarding()" class="text-xs font-mono hover:underline opacity-70 hover:opacity-100">Passer [X]</button>
+            </div>
+
+            <div id="quiz-container">
+                <div class="quiz-step active" data-step="1">
+                    <h2 class="text-2xl font-bold mb-3 flex items-center gap-2"><span>👋</span> Bienvenue ! Qui êtes-vous ?</h2>
+                    <p class="text-sm opacity-80 mb-6">Aidez-moi à personnaliser l'affichage de mon portfolio selon vos besoins.</p>
+                    <div class="space-y-3">
+                        <button onclick="answerQuiz('role', 'recruiter', 2)" class="w-full p-4 text-left rounded-xl border themed-border hover:border-blue-500 hover:bg-white/5 transition flex items-center justify-between group">
+                            <div>
+                                <div class="font-semibold group-hover:text-blue-400">Recruteur / RH / Manager</div>
+                                <div class="text-xs opacity-70">Je recherche des talents full-stack ou un profil passionné.</div>
+                            </div>
+                            <i class="fas fa-arrow-right text-sm opacity-0 group-hover:opacity-100 transition"></i>
+                        </button>
+                        <button onclick="answerQuiz('role', 'developer', 2)" class="w-full p-4 text-left rounded-xl border themed-border hover:border-blue-500 hover:bg-white/5 transition flex items-center justify-between group">
+                            <div>
+                                <div class="font-semibold group-hover:text-blue-400">Développeur / Confrère</div>
+                                <div class="text-xs opacity-70">Je viens jeter un œil au code, aux projets et au savoir-faire.</div>
+                            </div>
+                            <i class="fas fa-arrow-right text-sm opacity-0 group-hover:opacity-100 transition"></i>
+                        </button>
+                        <button onclick="answerQuiz('role', 'curious', 2)" class="w-full p-4 text-left rounded-xl border themed-border hover:border-blue-500 hover:bg-white/5 transition flex items-center justify-between group">
+                            <div>
+                                <div class="font-semibold group-hover:text-blue-400">Visiteur Curieux</div>
+                                <div class="text-xs opacity-70">Je suis arrivé ici par hasard ou recommandation.</div>
+                            </div>
+                            <i class="fas fa-arrow-right text-sm opacity-0 group-hover:opacity-100 transition"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="quiz-step hidden" data-step="2">
+                    <h2 class="text-2xl font-bold mb-3 flex items-center gap-2"><span>🚀</span> Comment m'avez-vous trouvé ?</h2>
+                    <p class="text-sm opacity-80 mb-6">Cela m'aide à comprendre la portée de mes réseaux.</p>
+                    <div class="space-y-3">
+                        <button onclick="answerQuiz('source', 'linkedin', 3)" class="w-full p-3 text-left rounded-xl border themed-border hover:border-blue-500 hover:bg-white/5 transition flex items-center gap-3">
+                            <i class="fab fa-linkedin text-blue-500 text-lg"></i><span>LinkedIn</span>
+                        </button>
+                        <button onclick="answerQuiz('source', 'github', 3)" class="w-full p-3 text-left rounded-xl border themed-border hover:border-blue-500 hover:bg-white/5 transition flex items-center gap-3">
+                            <i class="fab fa-github text-lg"></i><span>GitHub</span>
+                        </button>
+                        <button onclick="answerQuiz('source', 'direct', 3)" class="w-full p-3 text-left rounded-xl border themed-border hover:border-blue-500 hover:bg-white/5 transition flex items-center gap-3">
+                            <i class="fas fa-link text-lg"></i><span>Lien direct / CV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="quiz-step hidden" data-step="3">
+                    <h2 class="text-2xl font-bold mb-3 flex items-center gap-2"><span>🎨</span> Quel style visuel préférez-vous ?</h2>
+                    <p class="text-sm opacity-80 mb-6">Le thème du portfolio sera immédiatement adapté.</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <button onclick="answerQuiz('style', 'modern', 'finish')" class="p-4 rounded-xl border border-blue-500/50 bg-slate-900 text-center hover:scale-105 transition">
+                            <div class="text-2xl mb-1">💼</div><div class="font-semibold text-sm">Pro Clean</div><div class="text-[10px] opacity-70">Sérieux & Moderne</div>
+                        </button>
+                        <button onclick="answerQuiz('style', 'cyberpunk', 'finish')" class="p-4 rounded-xl border border-pink-500/50 bg-purple-950 text-center hover:scale-105 transition">
+                            <div class="text-2xl mb-1">⚡</div><div class="font-semibold text-sm text-pink-400">Cyberpunk</div><div class="text-[10px] opacity-70">Néon & Dynamique</div>
+                        </button>
+                        <button onclick="answerQuiz('style', 'matrix', 'finish')" class="p-4 rounded-xl border border-green-500/50 bg-black text-center hover:scale-105 transition">
+                            <div class="text-2xl mb-1">💻</div><div class="font-semibold text-sm text-green-400">Matrix</div><div class="text-[10px] opacity-70">Console Hacker</div>
+                        </button>
+                        <button onclick="answerQuiz('style', 'ocean', 'finish')" class="p-4 rounded-xl border border-cyan-500/50 bg-cyan-950 text-center hover:scale-105 transition">
+                            <div class="text-2xl mb-1">🌊</div><div class="font-semibold text-sm text-cyan-300">Ocean</div><div class="text-[10px] opacity-70">Bleu & apaisant</div>
+                        </button>
+                        <button onclick="answerQuiz('style', 'sunset', 'finish')" class="p-4 rounded-xl border border-orange-500/50 bg-orange-950 text-center hover:scale-105 transition">
+                            <div class="text-2xl mb-1">🌅</div><div class="font-semibold text-sm text-orange-300">Sunset</div><div class="text-[10px] opacity-70">Chaud & énergique</div>
+                        </button>
+                        <button onclick="answerQuiz('style', 'light', 'finish')" class="p-4 rounded-xl border border-slate-300 bg-white text-center hover:scale-105 transition text-slate-900">
+                            <div class="text-2xl mb-1">☀️</div><div class="font-semibold text-sm">Clair</div><div class="text-[10px] opacity-70">Minimal & lumineux</div>
+                        </button>
+                        <button onclick="answerQuiz('style', 'forest', 'finish')" class="p-4 rounded-xl border border-green-500/50 bg-green-950 text-center hover:scale-105 transition">
+                            <div class="text-2xl mb-1">☘️🌲</div><div class="font-semibold text-sm text-green-300">Forêt</div><div class="text-[10px] opacity-70">Vert naturel</div>
+                        </button>
+                        <button onclick="answerQuiz('style', 'savane', 'finish')" class="p-4 rounded-xl border border-yellow-500/50 bg-yellow-950 text-center hover:scale-105 transition">
+                            <div class="text-2xl mb-1">🦁🙊</div><div class="font-semibold text-sm text-yellow-300">Savane</div><div class="text-[10px] opacity-70">Or & terre</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 flex items-center justify-between text-xs opacity-60 font-mono">
+                <span id="quiz-progress-text">Étape 1 sur 3</span>
+                <div class="flex gap-1">
+                    <span class="w-2 h-2 rounded-full bg-blue-500" id="dot-1"></span>
+                    <span class="w-2 h-2 rounded-full bg-gray-600" id="dot-2"></span>
+                    <span class="w-2 h-2 rounded-full bg-gray-600" id="dot-3"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-opacity-80 border-b themed-border transition-all">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="#" class="font-mono font-bold text-lg flex items-center gap-2">
+                <span class="themed-accent">&lt;Dev</span>Portfolio<span class="themed-accent">/&gt;</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+                <a href="#formation" class="hover:text-blue-400 transition">Formation</a>
+                <a href="#skills" class="hover:text-blue-400 transition">Compétences</a>
+                <a href="#projects" class="hover:text-blue-400 transition">Projets</a>
+                <a href="#interactive-lab" class="hover:text-blue-400 transition">Démo Lab</a>
+                <a href="#simulations" class="hover:text-blue-400 transition">Simulations</a>
+                <a href="#driving-game" class="hover:text-blue-400 transition">Racing City</a>
+                <a href="#city-game" class="hover:text-blue-400 transition">GTA City</a>
+                <a href="#contact" class="hover:text-blue-400 transition">Contact</a>
+                <a href="#anonymous-feedback" class="hover:text-blue-400 transition">Avis anonymes</a>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <div class="relative group">
+                    <button class="px-3 py-1.5 rounded-lg border themed-border text-xs font-mono flex items-center gap-2 hover:bg-white/5">
+                        <i class="fas fa-palette themed-accent"></i>
+                        <span id="current-theme-name" class="hidden sm:inline">Pro Clean</span>
+                    </button>
+                    <div class="absolute right-0 mt-2 w-40 rounded-xl themed-card shadow-xl hidden group-hover:block border themed-border p-1 z-50">
+                        <button onclick="setTheme('modern')" class="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-blue-500/10 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Pro Clean</button>
+                        <button onclick="setTheme('cyberpunk')" class="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-pink-500/10 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-pink-500"></span> Cyberpunk</button>
+                        <button onclick="setTheme('matrix')" class="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-green-500/10 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-500"></span> Matrix</button>
+                        <button onclick="setTheme('ocean')" class="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-cyan-500/10 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> Ocean</button>
+                        <button onclick="setTheme('sunset')" class="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-orange-500/10 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span> Sunset</button>
+                        <button onclick="setTheme('light')" class="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-slate-200 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-300"></span> Clair</button>
+                        <button onclick="setTheme('forest')" class="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-green-500/10 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-400"></span> Forêt</button>
+                        <button onclick="setTheme('savane')" class="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-yellow-500/10 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-yellow-400"></span> Savane</button>
+                    </div>
+                </div>
+
+                <button onclick="toggleTerminal()" class="px-3 py-1.5 rounded-lg border themed-border text-xs font-mono bg-black/40 hover:bg-black/60 flex items-center gap-2" title="Raccourci: Touche ~">
+                    <i class="fas fa-terminal themed-accent"></i>
+                    <span class="hidden sm:inline">Terminal</span>
+                    <kbd class="hidden md:inline-block px-1.5 py-0.5 text-[10px] bg-white/10 rounded border border-white/20">~</kbd>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative py-12 md:py-20 px-4 max-w-6xl mx-auto w-full">
+        <div id="personalized-welcome" class="hidden mb-6 p-4 rounded-xl border border-blue-500/30 bg-blue-500/10 backdrop-blur-sm text-sm flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-xl">✨</span>
+                <span id="welcome-message-text">Bienvenue ! Portfolio configuré pour vous.</span>
+            </div>
+            <button onclick="resetQuiz()" class="text-xs font-mono underline hover:opacity-80">Recommencer le quiz</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <div class="md:col-span-7 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono border themed-border bg-white/5">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
+                    <span>Disponible pour nouveaux projets & opportunités</span>
+                </div>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                    Développeur <span class="themed-accent">Full-Stack</span> & Créateur d'Expériences.
+                </h1>
+                <p class="text-base sm:text-lg opacity-80 max-w-2xl leading-relaxed">
+                    Je transforme des idées complexes en applications web interactives, rapides et sécurisées. Passionné par le code propre, l'algorithmique et l'UX.
+                </p>
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <a href="#projects" class="px-6 py-3 rounded-xl themed-bg-accent text-white font-semibold shadow-lg hover:opacity-90 transition flex items-center gap-2">
+                        <i class="fas fa-code"></i> Voir mes réalisations
+                    </a>
+                    <a href="#contact" class="px-6 py-3 rounded-xl border themed-border hover:bg-white/5 transition font-semibold flex items-center gap-2">
+                        <i class="fas fa-paper-plane"></i> Me Contacter
+                    </a>
+                </div>
+                <div class="grid grid-cols-3 gap-4 pt-6 border-t themed-border">
+                    <div><div class="text-2xl font-bold font-mono themed-accent">15+</div><div class="text-xs opacity-70">Projets accomplis</div></div>
+                    <div><div class="text-2xl font-bold font-mono themed-accent">850+</div><div class="text-xs opacity-70">Commits cette année</div></div>
+                    <div><div class="text-2xl font-bold font-mono themed-accent">☕ 100%</div><div class="text-xs opacity-70">Passion & Rigueur</div></div>
+                </div>
+            </div>
+
+            <div class="md:col-span-5 flex justify-center">
+                <div class="relative w-full max-w-sm">
+                    <div class="absolute -inset-1 rounded-3xl themed-bg-accent opacity-30 blur-xl"></div>
+                    <div class="relative themed-card p-6 rounded-3xl border shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="text-xs font-mono opacity-70">STATUS: ONLINE</div>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-green-500/20 text-green-400 font-mono">Full-Stack</span>
+                        </div>
+                        <div class="w-28 h-28 mx-auto rounded-2xl overflow-hidden border-2 themed-border bg-slate-800 flex items-center justify-center text-4xl shadow-inner">👨‍💻</div>
+                        <div class="text-center">
+                            <h3 class="text-xl font-bold">Développeur Web</h3>
+                            <p class="text-xs opacity-70 font-mono">JS / Python / PHP / Supabase / PWA</p>
+                        </div>
+                        <div class="bg-black/30 p-3 rounded-xl text-xs font-mono space-y-1">
+                            <div class="flex justify-between"><span class="opacity-60">Location:</span> <span>Remote / On-site</span></div>
+                            <div class="flex justify-between"><span class="opacity-60">Focus:</span> <span>Web Apps, API, UI/UX</span></div>
+                            <div class="flex justify-between"><span class="opacity-60">Coffee Level:</span> <span class="themed-accent">High ☕</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Formation Section -->
+    <section id="formation" class="py-12 px-4 max-w-6xl mx-auto w-full">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <h2 class="text-3xl font-bold mb-3">Formation & Certifications</h2>
+            <p class="text-sm opacity-80">Un aperçu de mon parcours académique et des certifications obtenues.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="themed-card p-6 rounded-2xl border">
+                <h3 class="text-lg font-bold mb-3">Licence Informatique</h3>
+                <p class="text-sm opacity-80 mb-2">Université catholique de l'Afrique de l'Ouest (UCAO-UUT), 2025</p>
+                <ul class="list-disc list-inside text-sm opacity-70">
+                    <li>Programmation web</li>
+                    <li>Structures de données et algorithmes</li>
+                    <li>Développement web et mobile</li>
+                </ul>
+            </div>
+            <div class="themed-card p-6 rounded-2xl border">
+                <h3 class="text-lg font-bold mb-3">Aucune certification pour le moment</h3>
+                <p class="text-sm opacity-80 mb-2">***</p>
+                <ul class="list-disc list-inside text-sm opacity-70"><li>***</li><li>***</li><li>***</li></ul>
+            </div>
+            <div class="themed-card p-6 rounded-2xl border">
+                <h3 class="text-lg font-bold mb-3">Aucune certification pour le moment</h3>
+                <p class="text-sm opacity-80 mb-2">*****</p>
+                <ul class="list-disc list-inside text-sm opacity-70"><li>***</li><li>***</li><li>***</li></ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="py-12 px-4 max-w-6xl mx-auto w-full">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <h2 class="text-3xl font-bold mb-3">Mes Compétences Techniques</h2>
+            <p class="text-sm opacity-80">Un aperçu des technologies que je maîtrise au quotidien.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="themed-card p-6 rounded-2xl border">
+                <div class="w-10 h-10 rounded-xl themed-bg-accent text-white flex items-center justify-center text-lg mb-4"><i class="fas fa-desktop"></i></div>
+                <h3 class="text-lg font-bold mb-3">Front-End & UI</h3>
+                <ul class="space-y-3 text-sm">
+                    <li><div class="flex justify-between mb-1"><span>JavaScript / HTML5 / CSS3</span><span>45%</span></div><div class="w-full h-1.5 bg-gray-700 rounded-full overflow-hidden"><div class="h-full themed-bg-accent" style="width: 45%"></div></div></li>
+                    <li><div class="flex justify-between mb-1"><span>Tailwind CSS / Responsive Design</span><span>20%</span></div><div class="w-full h-1.5 bg-gray-700 rounded-full overflow-hidden"><div class="h-full themed-bg-accent" style="width: 20%"></div></div></li>
+                    <li><div class="flex justify-between mb-1"><span>PWA & Web APIs</span><span>50%</span></div><div class="w-full h-1.5 bg-gray-700 rounded-full overflow-hidden"><div class="h-full themed-bg-accent" style="width: 50%"></div></div></li>
+                </ul>
+            </div>
+            <div class="themed-card p-6 rounded-2xl border">
+                <div class="w-10 h-10 rounded-xl themed-bg-accent text-white flex items-center justify-center text-lg mb-4"><i class="fas fa-server"></i></div>
+                <h3 class="text-lg font-bold mb-3">Back-End & Base de données</h3>
+                <ul class="space-y-3 text-sm">
+                    <li><div class="flex justify-between mb-1"><span>Python / OpenCV / Scripting</span><span>25%</span></div><div class="w-full h-1.5 bg-gray-700 rounded-full overflow-hidden"><div class="h-full themed-bg-accent" style="width: 25%"></div></div></li>
+                    <li><div class="flex justify-between mb-1"><span>PHP / Node.js APIs</span><span>23%</span></div><div class="w-full h-1.5 bg-gray-700 rounded-full overflow-hidden"><div class="h-full themed-bg-accent" style="width: 23%"></div></div></li>
+                    <li><div class="flex justify-between mb-1"><span>SQL / Supabase / PostgreSQL</span><span>25%</span></div><div class="w-full h-1.5 bg-gray-700 rounded-full overflow-hidden"><div class="h-full themed-bg-accent" style="width: 25%"></div></div></li>
+                </ul>
+            </div>
+            <div class="themed-card p-6 rounded-2xl border">
+                <div class="w-10 h-10 rounded-xl themed-bg-accent text-white flex items-center justify-center text-lg mb-4"><i class="fas fa-tools"></i></div>
+                <h3 class="text-lg font-bold mb-3">Outils & Bonnes Pratiques</h3>
+                <ul class="space-y-3 text-sm">
+                    <li><div class="flex justify-between mb-1"><span>Git / GitHub / Versioning</span><span>50%</span></div><div class="w-full h-1.5 bg-gray-700 rounded-full overflow-hidden"><div class="h-full themed-bg-accent" style="width: 50%"></div></div></li>
+                    <li><div class="flex justify-between mb-1"><span>REST APIs & JSON Integration</span><span>10%</span></div><div class="w-full h-1.5 bg-gray-700 rounded-full overflow-hidden"><div class="h-full themed-bg-accent" style="width: 10%"></div></div></li>
+                    <li><div class="flex justify-between mb-1"><span>Linux CLI & Shell Automation</span><span>5%</span></div><div class="w-full h-1.5 bg-gray-700 rounded-full overflow-hidden"><div class="h-full themed-bg-accent" style="width: 5%"></div></div></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filterable Projects Section -->
+    <section id="projects" class="py-12 px-4 max-w-6xl mx-auto w-full">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+            <div>
+                <h2 class="text-3xl font-bold mb-2">Mes Réalisations</h2>
+                <p class="text-sm opacity-80">Explorez mes projets filtrables par technologies.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 font-mono text-xs">
+                <button onclick="filterProjects('all', event)" class="project-filter-btn active px-3 py-1.5 rounded-lg border themed-border bg-white/10">Tous</button>
+                <button onclick="filterProjects('javascript', event)" class="project-filter-btn px-3 py-1.5 rounded-lg border themed-border hover:bg-white/5">JavaScript</button>
+                <button onclick="filterProjects('python', event)" class="project-filter-btn px-3 py-1.5 rounded-lg border themed-border hover:bg-white/5">Python</button>
+                <button onclick="filterProjects('pwa', event)" class="project-filter-btn px-3 py-1.5 rounded-lg border themed-border hover:bg-white/5">PWA</button>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="projects-grid">
+            <div class="project-card themed-card rounded-2xl border overflow-hidden flex flex-col justify-between hover:scale-[1.02] transition duration-300" data-tech="javascript pwa">
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-400">PWA / JS</span>
+                        <div class="flex gap-2 text-sm">
+                            <a href="#" class="hover:text-blue-400"><i class="fab fa-github"></i></a>
+                            <a href="https://presentation-de-ucao-uut.netlify.app" target="_blank" rel="noopener noreferrer" class="hover:text-blue-400"><i class="fas fa-external-link-alt"></i></a>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Plateforme Étudiante UCAO</h3>
+                    <p class="text-sm opacity-80 mb-4">Site web de présentation de l'université.</p>
+                    <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                        <span class="px-2 py-0.5 rounded bg-white/10">JavaScript</span>
+                        <span class="px-2 py-0.5 rounded bg-white/10">LocalStorage</span>
+                        <span class="px-2 py-0.5 rounded bg-white/10">HTML/CSS</span>
+                        <a href="https://presentation-de-ucao-uut.netlify.app" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20" target="_blank" rel="noopener noreferrer">voir plus -></a>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card themed-card rounded-2xl border overflow-hidden flex flex-col justify-between hover:scale-[1.02] transition duration-300" data-tech="python">
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-yellow-500/20 text-yellow-400">Python / Computer Vision</span>
+                        <div class="flex gap-2 text-sm"><a href="#" class="hover:text-blue-400"><i class="fab fa-github"></i></a></div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Suivi de Mouvement OpenCV</h3>
+                    <p class="text-sm opacity-80 mb-4">Script de détection de trajectoires et d'objets en flux vidéo direct avec statistiques d'occupation. <p>-(en cours)</p></p>
+                    <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                        <span class="px-2 py-0.5 rounded bg-white/10">Python</span>
+                        <span class="px-2 py-0.5 rounded bg-white/10">OpenCV</span>
+                        <span class="px-2 py-0.5 rounded bg-white/10">NumPy</span>
+                    </div>
+                </div>
+            </div>
+              <div class="project-card themed-card rounded-2xl border overflow-hidden flex flex-col justify-between hover:scale-[1.02] transition duration-300" data-tech="python">
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-yellow-500/20 text-yellow-400">Python / Computer Vision</span>
+                        <div class="flex gap-2 text-sm"><a href="#" class="hover:text-blue-400"><i class="fab fa-github"></i></a></div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Avis de recherche de motos</h3>
+                    <p class="text-sm opacity-80 mb-4">une application qui permet de rechercher des motos via des annonces exportables sur des réseaux sociaux.</p>
+                    <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">+-9
+                        <span class="px-2 py-0.5 rounded bg-white/10">HTML/CSS</span>
+                        <span class="px-2 py-0.5 rounded bg-white/10">JavaScript</span>
+                        <span class="px-2 py-0.5 rounded bg-white/10">MySQL</span>
+                        <a href=""class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20" target="_blank" rel="noopener noreferrer">voir plus -></a>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card themed-card rounded-2xl border overflow-hidden flex flex-col justify-between hover:scale-[1.02] transition duration-300" data-tech="javascript">
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-green-500/20 text-green-400">Web App</span>
+                        <div class="flex gap-2 text-sm">
+                            <a href="#" class="hover:text-blue-400"><i class="fab fa-github"></i></a>
+                            <a href="#" class="hover:text-blue-400"><i class="fas fa-external-link-alt"></i></a>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Gestionnaire de Recettes Interactif</h3>
+                    <p class="text-sm opacity-80 mb-4">Application web de recettes culinaires avec calcul automatique d'ingrédients et filtre allergènes.</p>
+                    <div class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                        <span class="px-2 py-0.5 rounded bg-white/10">HTML/CSS</span>
+                        <span class="px-2 py-0.5 rounded bg-white/10">JavaScript</span>
+                        <span class="px-2 py-0.5 rounded bg-white/10">Tailwind</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Demo Lab -->
+    <section id="interactive-lab" class="py-12 px-4 max-w-6xl mx-auto w-full">
+        <div class="themed-card p-6 sm:p-8 rounded-3xl border overflow-hidden relative">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-mono themed-accent mb-1"><i class="fas fa-flask"></i> DÉMO EN DIRECT (CANVAS JS)</div>
+                    <h2 class="text-2xl font-bold">Laboratoire Interactif & Particules</h2>
+                    <p class="text-xs opacity-80">Déplacez votre curseur sur la zone ci-dessous pour interagir avec l'algorithme de physique.</p>
+                </div>
+                <div class="flex gap-2 text-xs font-mono">
+                    <button onclick="resetCanvas()" class="px-3 py-1.5 rounded-lg border themed-border hover:bg-white/5">Réinitialiser</button>
+                    <button onclick="toggleCanvasMode()" id="canvas-mode-btn" class="px-3 py-1.5 rounded-lg themed-bg-accent text-white">Mode: Attraction</button>
+                </div>
+            </div>
+            <div class="relative w-full h-64 sm:h-80 rounded-2xl overflow-hidden border themed-border bg-black/50">
+                <canvas id="interactive-canvas" class="w-full h-full cursor-crosshair block"></canvas>
+                <div class="absolute bottom-3 left-3 text-[10px] font-mono opacity-60 bg-black/60 px-2 py-1 rounded">
+                    Particules: <span id="particle-count">100</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simulations -->
+    <section id="simulations" class="py-16 px-4 max-w-6xl mx-auto w-full">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border themed-border bg-white/5 text-xs font-mono mb-4">
+                <i class="fas fa-gamepad themed-accent"></i> LABORATOIRE DE SIMULATION
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-bold mb-3">Mes jeux de <span class="themed-accent">simulation</span></h2>
+            <p class="opacity-75">Testez vos décisions de gestion : développez une boutique ou faites grandir une agence web.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <article class="themed-card rounded-3xl p-6 sm:p-7 shadow-xl">
+                <div class="flex items-start justify-between gap-4 mb-6">
+                    <div>
+                        <div class="text-3xl mb-2">🛍️</div>
+                        <h3 class="text-xl font-bold">Ma petite boutique</h3>
+                        <p class="text-sm opacity-70 mt-1">Gérez le stock, les ventes et la réputation.</p>
+                    </div>
+                    <span class="text-xs font-mono px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400">Commerce</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mb-5">
+                    <div class="rounded-xl bg-black/20 p-4"><div class="text-xs opacity-70">Trésorerie</div><div id="shop-cash" class="text-xl font-bold themed-accent">50 000 F</div></div>
+                    <div class="rounded-xl bg-black/20 p-4"><div class="text-xs opacity-70">Stock disponible</div><div id="shop-stock" class="text-xl font-bold">20 articles</div></div>
+                    <div class="rounded-xl bg-black/20 p-4"><div class="text-xs opacity-70">Clients servis</div><div id="shop-customers" class="text-xl font-bold">0</div></div>
+                    <div class="rounded-xl bg-black/20 p-4"><div class="text-xs opacity-70">Réputation</div><div id="shop-reputation" class="text-xl font-bold">50 / 100</div></div>
+                </div>
+                <div class="flex flex-wrap gap-2 mb-5">
+                    <button onclick="shopSell()" class="flex-1 min-w-[130px] px-4 py-3 rounded-xl themed-bg-accent text-white text-sm font-semibold hover:opacity-90">Vendre 3 articles</button>
+                    <button onclick="shopRestock()" class="flex-1 min-w-[130px] px-4 py-3 rounded-xl border themed-border text-sm font-semibold hover:bg-white/5">Réapprovisionner</button>
+                    <button onclick="shopPromote()" class="flex-1 min-w-[130px] px-4 py-3 rounded-xl border themed-border text-sm font-semibold hover:bg-white/5">Faire une publicité</button>
+                    <button onclick="shopNextDay()" class="flex-1 min-w-[130px] px-4 py-3 rounded-xl border themed-border text-sm font-semibold hover:bg-white/5">Jour suivant →</button>
+                </div>
+                <div class="rounded-xl bg-black/30 p-4">
+                    <div class="text-xs font-mono themed-accent mb-2">JOURNAL DE LA BOUTIQUE</div>
+                    <div id="shop-log" class="simulation-log text-xs opacity-80">Votre boutique est ouverte. Faites votre première vente !</div>
+                </div>
+                <button onclick="resetShopGame()" class="mt-4 text-xs opacity-60 hover:opacity-100 underline">Recommencer cette simulation</button>
+            </article>
+
+            <article class="themed-card rounded-3xl p-6 sm:p-7 shadow-xl">
+                <div class="flex items-start justify-between gap-4 mb-6">
+                    <div>
+                        <div class="text-3xl mb-2">💻</div>
+                        <h3 class="text-xl font-bold">Mon agence web</h3>
+                        <p class="text-sm opacity-70 mt-1">Développez vos compétences et décrochez des contrats.</p>
+                    </div>
+                    <span class="text-xs font-mono px-3 py-1 rounded-full bg-blue-500/10 text-blue-400">Entrepreneuriat</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mb-5">
+                    <div class="rounded-xl bg-black/20 p-4"><div class="text-xs opacity-70">Capital</div><div id="agency-cash" class="text-xl font-bold themed-accent">25 000 F</div></div>
+                    <div class="rounded-xl bg-black/20 p-4"><div class="text-xs opacity-70">Compétence</div><div id="agency-skill" class="text-xl font-bold">Niveau 1</div></div>
+                    <div class="rounded-xl bg-black/20 p-4"><div class="text-xs opacity-70">Contrats terminés</div><div id="agency-contracts" class="text-xl font-bold">0</div></div>
+                    <div class="rounded-xl bg-black/20 p-4"><div class="text-xs opacity-70">Semaine</div><div id="agency-week" class="text-xl font-bold">1</div></div>
+                </div>
+                <div class="flex flex-wrap gap-2 mb-5">
+                    <button onclick="agencyContract()" class="flex-1 min-w-[130px] px-4 py-3 rounded-xl themed-bg-accent text-white text-sm font-semibold hover:opacity-90">Chercher un contrat</button>
+                    <button onclick="agencyTrain()" class="flex-1 min-w-[130px] px-4 py-3 rounded-xl border themed-border text-sm font-semibold hover:bg-white/5">Se former</button>
+                    <button onclick="agencyMarketing()" class="flex-1 min-w-[130px] px-4 py-3 rounded-xl border themed-border text-sm font-semibold hover:bg-white/5">Marketing</button>
+                    <button onclick="agencyNextWeek()" class="flex-1 min-w-[130px] px-4 py-3 rounded-xl border themed-border text-sm font-semibold hover:bg-white/5">Semaine suivante →</button>
+                </div>
+                <div class="rounded-xl bg-black/30 p-4">
+                    <div class="text-xs font-mono themed-accent mb-2">JOURNAL DE L'AGENCE</div>
+                    <div id="agency-log" class="simulation-log text-xs opacity-80">Votre agence vient d'ouvrir. Cherchez votre premier client !</div>
+                </div>
+                <button onclick="resetAgencyGame()" class="mt-4 text-xs opacity-60 hover:opacity-100 underline">Recommencer cette simulation</button>
+            </article>
+        </div>
+    </section>
+
+    <!-- Simulation de conduite -->
+    <section id="driving-game" class="py-12 px-4 max-w-6xl mx-auto w-full">
+        <article class="themed-card rounded-3xl p-5 sm:p-8">
+            <p class="text-xs font-mono themed-accent mb-2">SIMULATION DE CONDUITE</p>
+            <h2 class="text-2xl sm:text-3xl font-bold mb-2">Racing City</h2>
+            <p class="text-sm opacity-75 mb-4">Explorez une route urbaine ou lancez une course arcade inspirée des jeux de conduite. Évitez le trafic et utilisez le turbo.</p>
+            <label for="drive-mode" class="text-sm">Circuit</label>
+            <select id="drive-mode" class="ml-2 mb-4 p-2 rounded-lg themed-card">
+                <option value="city">Ville libre</option>
+                <option value="highway">Course sur autoroute</option>
+            </select>
+            <canvas id="drive-canvas" width="900" height="440" tabindex="0" aria-label="Simulation de conduite" class="block w-full rounded-xl border themed-border"></canvas>
+            <p id="drive-status" class="font-mono text-xs sm:text-sm mt-3 themed-accent" aria-live="off"></p>
+            <p class="text-sm opacity-75 my-3">Flèches pour conduire, espace pour le turbo. ZQSD fonctionne aussi. Sur mobile, maintenez les boutons ci-dessous.</p>
+            <div class="flex flex-wrap gap-2 mb-3">
+                <button id="drive-start" class="px-4 py-2 rounded-lg themed-bg-accent text-white">Démarrer</button>
+                <button id="drive-reset" class="px-4 py-2 rounded-lg border themed-border">Recommencer</button>
+            </div>
+            <div class="flex flex-wrap gap-2" style="touch-action:none">
+                <button data-drive-key="left" class="px-4 py-3 rounded-lg border themed-border" aria-label="Gauche">←</button>
+                <button data-drive-key="right" class="px-4 py-3 rounded-lg border themed-border" aria-label="Droite">→</button>
+                <button data-drive-key="gas" class="px-4 py-3 rounded-lg border themed-border">Accélérer</button>
+                <button data-drive-key="brake" class="px-4 py-3 rounded-lg border themed-border">Freiner</button>
+                <button data-drive-key="boost" class="px-4 py-3 rounded-lg border themed-border">Turbo</button>
+            </div>
+        </article>
+    </section>
+
+    <section id="city-game" class="py-12 px-4 max-w-6xl mx-auto w-full">
+        <article class="themed-card rounded-3xl p-5 sm:p-8">
+            <p class="text-xs font-mono themed-accent mb-2">MONDE OUVERT</p>
+            <h2 class="text-2xl sm:text-3xl font-bold mb-2">GTA City · Simulation urbaine</h2>
+            <p class="text-sm opacity-75 mb-4">Explorez une ville en vue du dessus, prenez une voiture et effectuez des livraisons aux repères jaunes.</p>
+            <canvas id="city-canvas" width="900" height="480" tabindex="0" aria-label="Ville interactive" class="block w-full rounded-xl border themed-border"></canvas>
+            <p id="city-status" class="font-mono text-xs sm:text-sm mt-3 themed-accent"></p>
+            <p class="text-sm opacity-75 my-3">Flèches ou ZQSD pour se déplacer. Appuyez sur E près de la voiture pour monter ou descendre, ou près du repère pour terminer une mission.</p>
+            <div class="flex flex-wrap gap-2 mb-3">
+                <button id="city-start" class="px-4 py-2 rounded-lg themed-bg-accent text-white">Démarrer</button>
+                <button id="city-interact" class="px-4 py-2 rounded-lg border themed-border">Interagir (E)</button>
+                <button id="city-reset" class="px-4 py-2 rounded-lg border themed-border">Recommencer</button>
+            </div>
+            <div class="flex flex-wrap gap-2" style="touch-action:none">
+                <button data-city-key="up" class="px-4 py-3 rounded-lg border themed-border" aria-label="Haut">↑</button>
+                <button data-city-key="left" class="px-4 py-3 rounded-lg border themed-border" aria-label="Gauche">←</button>
+                <button data-city-key="down" class="px-4 py-3 rounded-lg border themed-border" aria-label="Bas">↓</button>
+                <button data-city-key="right" class="px-4 py-3 rounded-lg border themed-border" aria-label="Droite">→</button>
+            </div>
+        </article>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-12 px-4 max-w-6xl mx-auto w-full">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <div class="md:col-span-5 space-y-4">
+                <h2 class="text-3xl font-bold">Parlons de votre projet !</h2>
+                <p class="text-sm opacity-80 leading-relaxed">Vous avez une idée de projet, une offre d'emploi ou simplement envie d'échanger sur le développement web ? Envoyez-moi un message !</p>
+                <div class="space-y-3 pt-4">
+                    <div class="flex items-center gap-3 text-sm">
+                        <div class="w-8 h-8 rounded-lg themed-bg-accent text-white flex items-center justify-center text-xs"><i class="fas fa-envelope"></i></div>
+                        <a href="mailto:devjunior33@gmail.com" class="hover:underline">devjunior33@gmail.com</a>
+                    </div>
+                    <div class="flex items-center gap-3 text-sm">
+                        <div class="w-8 h-8 rounded-lg bg-green-500 text-white flex items-center justify-center text-xs"><i class="fab fa-whatsapp"></i></div>
+                        <a href="https://wa.me/22892583356" target="_blank" class="hover:underline font-mono">+228 92 58 33 56</a>
+                    </div>
+                    <div class="flex items-center gap-3 text-sm">
+                        <div class="w-8 h-8 rounded-lg themed-bg-accent text-white flex items-center justify-center text-xs"><i class="fas fa-map-marker-alt"></i></div>
+                        <span>Disponible en Remote / Présentiel</span>
+                    </div>
+                </div>
+            </div>
+            <div class="md:col-span-7">
+                <form id="contact-form" onsubmit="handleContactSubmit(event)" class="themed-card p-6 sm:p-8 rounded-3xl border space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-mono mb-1 opacity-80">Votre Nom</label>
+                            <input type="text" required placeholder="John Doe" class="w-full px-4 py-2.5 rounded-xl bg-black/20 border themed-border focus:outline-none focus:border-blue-500 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-mono mb-1 opacity-80">Votre Email</label>
+                            <input type="email" required placeholder="john@example.com" class="w-full px-4 py-2.5 rounded-xl bg-black/20 border themed-border focus:outline-none focus:border-blue-500 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-mono mb-1 opacity-80">Sujet</label>
+                        <input type="text" required placeholder="Opportunité / Projet Web" class="w-full px-4 py-2.5 rounded-xl bg-black/20 border themed-border focus:outline-none focus:border-blue-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-mono mb-1 opacity-80">Message</label>
+                        <textarea rows="4" required placeholder="Bonjour, je vous contacte au sujet de..." class="w-full px-4 py-2.5 rounded-xl bg-black/20 border themed-border focus:outline-none focus:border-blue-500 text-sm"></textarea>
+                    </div>
+                    <div class="p-4 rounded-xl border themed-border bg-white/5 space-y-2">
+                        <div class="flex items-center justify-between text-xs font-mono">
+                            <span class="themed-accent font-bold"><i class="fas fa-shield-alt"></i> Défi Anti-Bot Développeur :</span>
+                            <span class="opacity-60">Résolvez le calcul</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span id="captcha-question" class="font-mono text-sm font-bold bg-black/40 px-3 py-1.5 rounded border themed-border">2 + 3 * 4 = ?</span>
+                            <input type="number" id="captcha-answer" required placeholder="Réponse" class="w-28 px-3 py-1.5 rounded-lg bg-black/20 border themed-border text-sm font-mono focus:outline-none">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl themed-bg-accent text-white font-bold hover:opacity-90 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-paper-plane"></i> Envoyer le Message
+                    </button>
+                    <div id="contact-alert" class="hidden p-3 rounded-xl text-xs font-mono text-center"></div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Anonymous Feedback Section (Supabase) -->
+    <section id="anonymous-feedback" class="py-12 px-4 max-w-6xl mx-auto w-full">
+        <div class="max-w-3xl mx-auto themed-card border themed-border rounded-3xl p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-xl themed-bg-accent text-white flex items-center justify-center">
+                    <i class="fas fa-comment-dots"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-mono themed-accent">ESPACE D'AVIS</p>
+                    <h2 class="text-2xl font-bold">Une remarque sur ma personnalité ?</h2>
+                </div>
+            </div>
+            <p class="text-sm opacity-75 mb-6">
+                Tu peux partager anonymement ton impression, mes qualités ou un point que je pourrais améliorer.
+                Aucun nom ni adresse e-mail n'est demandé.
+            </p>
+            <form id="anonymous-feedback-form" class="space-y-4">
+                <div>
+                    <label for="feedback-category" class="block text-xs font-mono mb-1 opacity-80">Type de remarque</label>
+                    <select id="feedback-category" required class="w-full px-4 py-3 rounded-xl bg-black/20 border themed-border text-sm">
+                        <option value="Impression générale">Impression générale</option>
+                        <option value="Mes qualités">Mes qualités</option>
+                        <option value="Point à améliorer">Point à améliorer</option>
+                        <option value="Autre remarque">Autre remarque</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="feedback-message" class="block text-xs font-mono mb-1 opacity-80">Ta remarque (20 à 2 000 caractères)</label>
+                    <textarea id="feedback-message" required minlength="20" maxlength="2000" rows="5"
+                        placeholder="Reste respectueux : ton avis m'aidera à progresser..."
+                        class="w-full px-4 py-3 rounded-xl bg-black/20 border themed-border text-sm focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+                <!-- Honeypot anti-spam -->
+                <div class="hidden" aria-hidden="true">
+                    <label for="feedback-website">Ne pas remplir</label>
+                    <input id="feedback-website" type="text" tabindex="-1" autocomplete="off">
+                </div>
+                <button id="feedback-submit" type="submit" class="w-full py-3 rounded-xl themed-bg-accent text-white font-bold hover:opacity-90 transition">
+                    <i class="fas fa-paper-plane mr-2"></i>Envoyer anonymement
+                </button>
+                <p id="feedback-status" role="status" aria-live="polite" class="hidden p-3 rounded-xl text-xs font-mono text-center"></p>
+            </form>
+            <div class="flex items-center justify-between text-[11px] opacity-50 mt-4">
+                <span>Les avis sont visibles uniquement par le propriétaire du site.</span>
+                <a href="admin.html" class="hover:underline font-mono">Accès admin</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t themed-border py-8 text-center text-xs opacity-70 font-mono mt-12">
+        <p>© 2026 Développeur Full-Stack Portfolio. Fait avec HTML/CSS, JS Pur & Supabase.</p>
+        <p class="mt-1">Appuyez sur <kbd class="px-1 py-0.5 bg-white/10 rounded">~</kbd> pour ouvrir la console Linux interactive.</p>
+    </footer>
+
+    <!-- Interactive Linux Terminal -->
+    <div id="terminal-drawer" class="fixed bottom-0 inset-x-0 z-50 transform translate-y-full transition-transform duration-300 ease-in-out font-mono text-sm">
+        <div class="max-w-4xl mx-auto bg-black/95 text-green-400 border-t-2 border-x-2 border-green-500/50 rounded-t-2xl shadow-2xl overflow-hidden h-80 flex flex-col">
+            <div class="bg-gray-900 px-4 py-2 flex items-center justify-between border-b border-gray-800 text-xs">
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleTerminal()" class="w-3 h-3 rounded-full bg-red-500 hover:opacity-80"></button>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span class="text-gray-400 ml-2">guest@dev-portfolio:~ (bash)</span>
+                </div>
+                <div class="text-gray-500 text-[10px]">Tapez 'help' pour la liste des commandes</div>
+            </div>
+            <div id="terminal-output" class="p-4 flex-1 overflow-y-auto space-y-2 font-mono text-xs">
+                <div>Bienvenue sur la console interactive v1.0.0</div>
+                <div class="text-gray-500">Tapez <span class="text-yellow-400">help</span> pour afficher la liste des commandes disponibles.</div>
+            </div>
+            <form onsubmit="handleTerminalSubmit(event)" class="p-3 bg-black/80 border-t border-gray-800 flex items-center gap-2">
+                <span class="text-green-500 font-bold">guest@dev:~$</span>
+                <input type="text" id="terminal-input" autocomplete="off" class="flex-1 bg-transparent border-none text-green-400 focus:outline-none font-mono text-xs" placeholder="Entrez une commande...">
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // CONFIGURATION SUPABASE (À REMPLACER PAR TES VRAIES CLÉS)
+        // ============================================================
+        const SUPABASE_URL = 'https://uloarsuwsopocfeqfwoq.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_VMinen1e2lfnC8DS1_EVWg_bq54HS3I';
+        const supabaseClient = window.supabase && !SUPABASE_URL.includes('TON-PROJET') && !SUPABASE_ANON_KEY.includes('TA_CLE_')
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+        // User Preferences & State
+        let visitorData = { role: '', source: '', style: 'modern' };
+
+        let captchaSolution = 0;
+        function generateCaptcha() {
+            const a = Math.floor(Math.random() * 5) + 2;
+            const b = Math.floor(Math.random() * 5) + 2;
+            const c = Math.floor(Math.random() * 5) + 1;
+            captchaSolution = a + b * c;
+            const el = document.getElementById('captcha-question');
+            if (el) el.innerText = `${a} + ${b} * ${c} = ?`;
+        }
+
+        function answerQuiz(key, value, nextStep) {
+            visitorData[key] = value;
+            if (key === 'style') setTheme(value);
+            if (nextStep === 'finish') {
+                finishOnboarding();
+            } else {
+                document.querySelectorAll('.quiz-step').forEach(el => el.classList.add('hidden'));
+                const nextEl = document.querySelector(`.quiz-step[data-step="${nextStep}"]`);
+                if (nextEl) nextEl.classList.remove('hidden');
+                document.getElementById('quiz-progress-text').innerText = `Étape ${nextStep} sur 3`;
+                for (let i = 1; i <= 3; i++) {
+                    const dot = document.getElementById(`dot-${i}`);
+                    if (dot) dot.className = i <= nextStep ? "w-2 h-2 rounded-full bg-blue-500" : "w-2 h-2 rounded-full bg-gray-600";
+                }
+            }
+        }
+
+        function finishOnboarding() {
+            const modal = document.getElementById('onboarding-modal');
+            if (modal) {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => modal.remove(), 500);
+            }
+            localStorage.setItem('portfolio_visitor', JSON.stringify(visitorData));
+            applyPersonalization();
+        }
+
+        function applyPersonalization() {
+            const banner = document.getElementById('personalized-welcome');
+            const welcomeText = document.getElementById('welcome-message-text');
+            if (!banner || !welcomeText) return;
+            let msg = "Bienvenue ! En quoi puis-je vous aider aujourd'hui ?";
+            if (visitorData.role === 'recruiter') msg = "🎯 <strong>Mode Recruteur activé</strong> : Découvrez directement mes compétences techniques et mes projets ci-dessous.";
+            else if (visitorData.role === 'developer') msg = "💻 <strong>Mode Développeur</strong> : N'hésitez pas à ouvrir la console (touche ~) ou tester le laboratoire Canvas !";
+            else if (visitorData.role === 'curious') msg = "👋 <strong>Bienvenue à toi, curieux !</strong> Explore mes projets interactifs à ton rythme.";
+            welcomeText.innerHTML = msg;
+            banner.classList.remove('hidden');
+        }
+
+        function resetQuiz() {
+            localStorage.removeItem('portfolio_visitor');
+            location.reload();
+        }
+
+        function setTheme(themeName) {
+            const themeLabels = {
+                modern: 'Pro Clean', cyberpunk: 'Cyberpunk', matrix: 'Matrix',
+                ocean: 'Ocean', sunset: 'Sunset', light: 'Clair', forest: 'Forêt', savane: 'Savane'
+            };
+            if (!Object.prototype.hasOwnProperty.call(themeLabels, themeName)) themeName = 'modern';
+            document.body.className = `theme-${themeName} min-h-screen flex flex-col justify-between selection:bg-blue-500 selection:text-white`;
+            const label = document.getElementById('current-theme-name');
+            if (label) label.innerText = themeLabels[themeName];
+            visitorData.style = themeName;
+            try { localStorage.setItem('portfolio_theme', themeName); } catch (e) {}
+        }
+
+        // Simulations
+        const shopState = { cash: 50000, stock: 20, customers: 0, reputation: 50, day: 1, promo: false };
+        const agencyState = { cash: 25000, skill: 1, contracts: 0, week: 1, marketing: false };
+        const formatFCFA = v => `${Math.round(v).toLocaleString('fr-FR')} F`;
+
+        function updateShopUI(msg) {
+            document.getElementById('shop-cash').textContent = formatFCFA(shopState.cash);
+            document.getElementById('shop-stock').textContent = `${shopState.stock} articles`;
+            document.getElementById('shop-customers').textContent = shopState.customers;
+            document.getElementById('shop-reputation').textContent = `${shopState.reputation} / 100`;
+            if (msg) {
+                const log = document.getElementById('shop-log');
+                log.textContent = `Jour ${shopState.day} — ${msg}\n` + log.textContent;
+            }
+        }
+        function shopSell() {
+            if (shopState.stock < 3) return updateShopUI("Stock insuffisant. Réapprovisionnez votre boutique.");
+            shopState.stock -= 3; shopState.cash += 7500; shopState.customers += 3;
+            shopState.reputation = Math.min(100, shopState.reputation + 2);
+            updateShopUI("3 articles vendus : +7 500 F de chiffre d'affaires.");
+        }
+        function shopRestock() {
+            if (shopState.cash < 8000) return updateShopUI("Fonds insuffisants (8 000 F requis).");
+            shopState.cash -= 8000; shopState.stock += 10;
+            updateShopUI("10 articles ajoutés au stock. Dépense : 8 000 F.");
+        }
+        function shopPromote() {
+            if (shopState.cash < 3000) return updateShopUI("Fonds insuffisants pour cette campagne.");
+            shopState.cash -= 3000; shopState.promo = true;
+            shopState.reputation = Math.min(100, shopState.reputation + 3);
+            updateShopUI("Publicité lancée !");
+        }
+        function shopNextDay() {
+            shopState.cash = Math.max(0, shopState.cash - 1000); shopState.day += 1;
+            if (shopState.promo) {
+                shopState.customers += 2; shopState.promo = false;
+                updateShopUI("La publicité a attiré 2 clients. Charges : 1 000 F.");
+            } else updateShopUI("Nouvelle journée. Charges : 1 000 F.");
+        }
+        function resetShopGame() {
+            Object.assign(shopState, { cash: 50000, stock: 20, customers: 0, reputation: 50, day: 1, promo: false });
+            document.getElementById('shop-log').textContent = "Nouvelle partie. Votre boutique est ouverte !";
+            updateShopUI();
+        }
+
+        function updateAgencyUI(msg) {
+            document.getElementById('agency-cash').textContent = formatFCFA(agencyState.cash);
+            document.getElementById('agency-skill').textContent = `Niveau ${agencyState.skill}`;
+            document.getElementById('agency-contracts').textContent = agencyState.contracts;
+            document.getElementById('agency-week').textContent = agencyState.week;
+            if (msg) {
+                const log = document.getElementById('agency-log');
+                log.textContent = `Semaine ${agencyState.week} — ${msg}\n` + log.textContent;
+            }
+        }
+        function agencyContract() {
+            const chance = Math.min(0.9, 0.35 + agencyState.skill * 0.12 + (agencyState.marketing ? 0.2 : 0));
+            agencyState.marketing = false;
+            if (Math.random() < chance) {
+                const rev = 12000 + agencyState.skill * 5000;
+                agencyState.cash += rev; agencyState.contracts += 1;
+                updateAgencyUI(`Contrat remporté : +${formatFCFA(rev)}.`);
+            } else updateAgencyUI("Le prospect n'a pas signé.");
+        }
+        function agencyTrain() {
+            if (agencyState.cash < 5000) return updateAgencyUI("Capital insuffisant (5 000 F).");
+            if (agencyState.skill >= 5) return updateAgencyUI("Niveau maximum atteint (5).");
+            agencyState.cash -= 5000; agencyState.skill += 1;
+            updateAgencyUI(`Formation terminée : niveau ${agencyState.skill}.`);
+        }
+        function agencyMarketing() {
+            if (agencyState.cash < 4000) return updateAgencyUI("Capital insuffisant (4 000 F).");
+            agencyState.cash -= 4000; agencyState.marketing = true;
+            updateAgencyUI("Campagne marketing prête !");
+        }
+        function agencyNextWeek() {
+            agencyState.cash = Math.max(0, agencyState.cash - 1500); agencyState.week += 1;
+            updateAgencyUI("Nouvelle semaine. Frais : 1 500 F.");
+        }
+        function resetAgencyGame() {
+            Object.assign(agencyState, { cash: 25000, skill: 1, contracts: 0, week: 1, marketing: false });
+            document.getElementById('agency-log').textContent = "Nouvelle partie. Votre agence vient d'ouvrir !";
+            updateAgencyUI();
+        }
+
+        // Terminal
+        let terminalOpen = false;
+        function toggleTerminal() {
+            const drawer = document.getElementById('terminal-drawer');
+            if (!drawer) return;
+            terminalOpen = !terminalOpen;
+            drawer.classList.toggle('translate-y-full', !terminalOpen);
+            if (terminalOpen) document.getElementById('terminal-input').focus();
+        }
+        window.addEventListener('keydown', (e) => {
+            if (e.key === '~' || e.key === '`') { e.preventDefault(); toggleTerminal(); }
+        });
+        function handleTerminalSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('terminal-input');
+            const output = document.getElementById('terminal-output');
+            const cmd = input.value.trim().toLowerCase();
+            input.value = '';
+            if (!cmd) return;
+            const cmdLine = document.createElement('div');
+            cmdLine.innerHTML = '<span class="text-green-500">guest@dev:~$</span> ';
+            cmdLine.append(document.createTextNode(cmd));
+            output.appendChild(cmdLine);
+            const resLine = document.createElement('div');
+            resLine.className = "mb-2 opacity-90";
+            switch (cmd) {
+                case 'help':
+                    resLine.innerHTML = `Commandes disponibles:<br>- <span class="text-yellow-400">skills</span>, <span class="text-yellow-400">projects</span>, <span class="text-yellow-400">contact</span>, <span class="text-yellow-400">theme [modern|cyberpunk|matrix|ocean|sunset|light|forest|savane]</span>, <span class="text-yellow-400">sudo hire-me</span>, <span class="text-yellow-400">clear</span>, <span class="text-yellow-400">exit</span>`;
+                    break;
+                case 'skills': resLine.innerText = "JavaScript, Python, OpenCV, PHP, Supabase, PostgreSQL, HTML/CSS, Tailwind, Git, PWA."; break;
+                case 'projects': resLine.innerText = "1. Plateforme UCAO (PWA)\n2. Suivi de mouvement (OpenCV/Python)\n3. Application Recettes (JS/Tailwind)"; break;
+                case 'contact': resLine.innerHTML = `📧 Email: <a href="mailto:devjunior33@gmail.com" class="underline text-blue-400">devjunior33@gmail.com</a><br>📱 WhatsApp: <a href="https://wa.me/22892583356" target="_blank" class="underline text-green-400">+228 92 58 33 56</a>`; break;
+                case 'sudo hire-me':
+                    resLine.innerHTML = '<span class="text-xl">🎉</span> <strong class="text-green-300">EXCELLENT CHOIX !</strong> Redirection...';
+                    setTimeout(() => { toggleTerminal(); location.href = "#contact"; }, 1500);
+                    break;
+                case 'clear': output.innerHTML = ''; return;
+                case 'exit': toggleTerminal(); return;
+                default:
+                    if (cmd.startsWith('theme ')) {
+                        const t = cmd.split(' ')[1];
+                        if (['modern', 'cyberpunk', 'matrix', 'ocean', 'sunset', 'light', 'forest', 'savane'].includes(t)) {
+                            setTheme(t); resLine.innerText = `Thème changé pour: ${t}`;
+                        } else resLine.innerText = "Thème inconnu.";
+                    } else resLine.innerText = `Commande non reconnue: '${cmd}'. Tapez 'help'.`;
+            }
+            output.appendChild(resLine);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function filterProjects(tech, ev) {
+            document.querySelectorAll('.project-filter-btn').forEach(btn => btn.classList.remove('active', 'bg-white/10'));
+            if (ev && ev.target) ev.target.classList.add('active', 'bg-white/10');
+            document.querySelectorAll('.project-card').forEach(card => {
+                const cardTech = card.getAttribute('data-tech');
+                card.style.display = (tech === 'all' || cardTech.includes(tech)) ? 'flex' : 'none';
+            });
+        }
+
+        // Canvas Particles
+        let canvas, ctx, particles = [], mouse = { x: null, y: null, radius: 120 }, canvasMode = 'attract';
+        function initCanvas() {
+            canvas = document.getElementById('interactive-canvas');
+            if (!canvas) return;
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            canvas.addEventListener('mousemove', e => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = e.clientX - rect.left; mouse.y = e.clientY - rect.top;
+            });
+            canvas.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+            createParticles();
+            animateCanvas();
+        }
+        function resizeCanvas() {
+            if (!canvas) return;
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.vx = (Math.random() - 0.5) * 1.5; this.vy = (Math.random() - 0.5) * 1.5;
+            }
+            draw() {
+                ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent-color') || '#3b82f6';
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.closePath(); ctx.fill();
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                if (mouse.x != null && mouse.y != null) {
+                    const dx = mouse.x - this.x, dy = mouse.y - this.y, dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < mouse.radius && dist > 0) {
+                        const force = (mouse.radius - dist) / mouse.radius;
+                        const dirX = dx / dist, dirY = dy / dist;
+                        if (canvasMode === 'attract') { this.x += dirX * force * 3; this.y += dirY * force * 3; }
+                        else { this.x -= dirX * force * 5; this.y -= dirY * force * 5; }
+                    }
+                }
+            }
+        }
+        function createParticles() {
+            particles = [];
+            const count = Math.floor((canvas.width * canvas.height) / 4000);
+            for (let i = 0; i < count; i++) particles.push(new Particle());
+            const el = document.getElementById('particle-count');
+            if (el) el.innerText = particles.length;
+        }
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update(); particles[i].draw();
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y, dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 80) {
+                        ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--accent-color') || '#3b82f6';
+                        ctx.globalAlpha = 1 - dist / 80; ctx.lineWidth = 0.5;
+                        ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                        ctx.globalAlpha = 1;
+                    }
+                }
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+        function resetCanvas() { createParticles(); }
+        function toggleCanvasMode() {
+            canvasMode = canvasMode === 'attract' ? 'repel' : 'attract';
+            const btn = document.getElementById('canvas-mode-btn');
+            if (btn) btn.innerText = `Mode: ${canvasMode === 'attract' ? 'Attraction' : 'Répulsion'}`;
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const userAnswer = parseInt(document.getElementById('captcha-answer').value, 10);
+            const alertBox = document.getElementById('contact-alert');
+            if (userAnswer !== captchaSolution) {
+                alertBox.className = "p-3 rounded-xl text-xs font-mono text-center bg-red-500/20 text-red-400 border border-red-500/40";
+                alertBox.innerText = "❌ Réponse au défi anti-bot incorrecte. Réessayez !";
+                alertBox.classList.remove('hidden'); generateCaptcha(); return;
+            }
+            alertBox.className = "p-3 rounded-xl text-xs font-mono text-center bg-green-500/20 text-green-400 border border-green-500/40";
+            alertBox.innerText = "🚀 Message envoyé avec succès ! Je vous répondrai rapidement.";
+            alertBox.classList.remove('hidden');
+            document.getElementById('contact-form').reset(); generateCaptcha();
+        }
+
+        // ============================================================
+        // ENVOI DES AVIS ANONYMES VERS SUPABASE
+        // ============================================================
+        const feedbackForm = document.getElementById('anonymous-feedback-form');
+        if (feedbackForm) {
+            feedbackForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const status = document.getElementById('feedback-status');
+                const button = document.getElementById('feedback-submit');
+                const message = document.getElementById('feedback-message').value.trim();
+                const category = document.getElementById('feedback-category').value;
+                const honeypot = document.getElementById('feedback-website').value;
+
+                // Anti-spam honeypot
+                if (honeypot) {
+                    status.textContent = 'Merci ! Ta remarque anonyme a bien été enregistrée.';
+                    status.className = 'p-3 rounded-xl text-xs font-mono text-center bg-green-500/20 text-green-400';
+                    feedbackForm.reset();
+                    return;
+                }
+
+                // Anti-spam cooldown (20 secondes via localStorage)
+                const lastSent = Number(localStorage.getItem('feedback_last_sent') || 0);
+                if (Date.now() - lastSent < 20000) {
+                    status.textContent = 'Attends quelques secondes avant un nouvel envoi.';
+                    status.className = 'p-3 rounded-xl text-xs font-mono text-center bg-yellow-500/20 text-yellow-400';
+                    return;
+                }
+
+                if (message.length < 20 || message.length > 2000) {
+                    status.textContent = 'La remarque doit contenir entre 20 et 2 000 caractères.';
+                    status.className = 'p-3 rounded-xl text-xs font-mono text-center bg-red-500/20 text-red-400';
+                    return;
+                }
+
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Envoi...';
+
+                try {
+                    if (!supabaseClient) throw new Error('Configuration Supabase manquante');
+                    const { error } = await supabaseClient
+                        .from('anonymous_feedback')
+                        .insert([{ category, message, status: 'nouveau' }]);
+
+                    if (error) throw error;
+
+                    localStorage.setItem('feedback_last_sent', String(Date.now()));
+                    status.textContent = 'Merci ! Ta remarque anonyme a bien été enregistrée.';
+                    status.className = 'p-3 rounded-xl text-xs font-mono text-center bg-green-500/20 text-green-400';
+                    feedbackForm.reset();
+                } catch (err) {
+                    console.error('Supabase insert error:', err);
+                    status.textContent = 'Impossible d’envoyer la remarque pour le moment. Vérifie la configuration Supabase.';
+                    status.className = 'p-3 rounded-xl text-xs font-mono text-center bg-red-500/20 text-red-400';
+                } finally {
+                    status.classList.remove('hidden');
+                    button.disabled = false;
+                    button.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Envoyer anonymement';
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            generateCaptcha();
+            initCanvas();
+            let savedTheme = 'modern';
+            try { savedTheme = localStorage.getItem('portfolio_theme') || 'modern'; } catch (e) {}
+            setTheme(savedTheme);
+            updateShopUI();
+            updateAgencyUI();
+
+            const savedVisitor = localStorage.getItem('portfolio_visitor');
+            if (savedVisitor) {
+                try {
+                    visitorData = JSON.parse(savedVisitor);
+                    const modal = document.getElementById('onboarding-modal');
+                    if (modal) modal.remove();
+                    applyPersonalization();
+                } catch (e) {}
+            }
+        });
+    </script>
+    <script src="driving-game.js"></script>
+    <script src="city-game.js"></script>
+</body>
+</html>
