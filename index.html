@@ -121,7 +121,12 @@
             }
         }
     </style>
-</head>
+<style>
+        #drive-canvas, #city-canvas { width: 100%; height: clamp(280px, 48vw, 540px); background: #9ec9e0; }
+        [data-drive-key], [data-city-key] { touch-action: none; user-select: none; }
+        #drive-canvas:focus-visible, #city-canvas:focus-visible { outline: 2px solid #38bdf8; }
+    </style>
+    </head>
 <body class="theme-modern min-h-screen flex flex-col justify-between selection:bg-blue-500 selection:text-white">
 
     <!-- Onboarding Modal -->
@@ -581,18 +586,15 @@
         <article class="themed-card rounded-3xl p-5 sm:p-8">
             <p class="text-xs font-mono themed-accent mb-2">SIMULATION DE CONDUITE</p>
             <h2 class="text-2xl sm:text-3xl font-bold mb-2">Racing City</h2>
-            <p class="text-sm opacity-75 mb-4">Explorez une route urbaine ou lancez une course arcade inspirée des jeux de conduite. Évitez le trafic et utilisez le turbo.</p>
-            <label for="drive-mode" class="text-sm">Circuit</label>
-            <select id="drive-mode" class="ml-2 mb-4 p-2 rounded-lg themed-card">
-                <option value="city">Ville libre</option>
-                <option value="highway">Course sur autoroute</option>
-            </select>
+            <p class="text-sm opacity-75 mb-4">Faites le tour du circuit en suivant les points de passage. Affrontez les voitures adverses et utilisez la nitro.</p>
+            <p class="text-xs font-mono mb-3">Circuit 3D · Course avec adversaires</p>
             <canvas id="drive-canvas" width="900" height="440" tabindex="0" aria-label="Simulation de conduite" class="block w-full rounded-xl border themed-border"></canvas>
             <p id="drive-status" class="font-mono text-xs sm:text-sm mt-3 themed-accent" aria-live="off"></p>
-            <p class="text-sm opacity-75 my-3">Flèches pour conduire, espace pour le turbo. ZQSD fonctionne aussi. Sur mobile, maintenez les boutons ci-dessous.</p>
+            <p class="text-sm opacity-75 my-3">Flèches ou ZQSD pour conduire. Espace pour la nitro. Maintenez les boutons sur mobile.</p>
             <div class="flex flex-wrap gap-2 mb-3">
                 <button id="drive-start" class="px-4 py-2 rounded-lg themed-bg-accent text-white">Démarrer</button>
                 <button id="drive-reset" class="px-4 py-2 rounded-lg border themed-border">Recommencer</button>
+                <button id="drive-fullscreen" class="px-4 py-2 rounded-lg border themed-border">Plein écran</button>
             </div>
             <div class="flex flex-wrap gap-2" style="touch-action:none">
                 <button data-drive-key="left" class="px-4 py-3 rounded-lg border themed-border" aria-label="Gauche">←</button>
@@ -608,7 +610,7 @@
         <article class="themed-card rounded-3xl p-5 sm:p-8">
             <p class="text-xs font-mono themed-accent mb-2">MONDE OUVERT</p>
             <h2 class="text-2xl sm:text-3xl font-bold mb-2">GTA City · Simulation urbaine</h2>
-            <p class="text-sm opacity-75 mb-4">Explorez une ville en vue du dessus, prenez une voiture et effectuez des livraisons aux repères jaunes.</p>
+            <p class="text-sm opacity-75 mb-4">Explorez une ville en 3D à la troisième personne, conduisez et effectuez des livraisons aux repères jaunes.</p>
             <canvas id="city-canvas" width="900" height="480" tabindex="0" aria-label="Ville interactive" class="block w-full rounded-xl border themed-border"></canvas>
             <p id="city-status" class="font-mono text-xs sm:text-sm mt-3 themed-accent"></p>
             <p class="text-sm opacity-75 my-3">Flèches ou ZQSD pour se déplacer. Appuyez sur E près de la voiture pour monter ou descendre, ou près du repère pour terminer une mission.</p>
@@ -616,6 +618,7 @@
                 <button id="city-start" class="px-4 py-2 rounded-lg themed-bg-accent text-white">Démarrer</button>
                 <button id="city-interact" class="px-4 py-2 rounded-lg border themed-border">Interagir (E)</button>
                 <button id="city-reset" class="px-4 py-2 rounded-lg border themed-border">Recommencer</button>
+                <button id="city-fullscreen" class="px-4 py-2 rounded-lg border themed-border">Plein écran</button>
             </div>
             <div class="flex flex-wrap gap-2" style="touch-action:none">
                 <button data-city-key="up" class="px-4 py-3 rounded-lg border themed-border" aria-label="Haut">↑</button>
@@ -1160,7 +1163,8 @@
             }
         });
     </script>
-    <script src="driving-game.js"></script>
-    <script src="city-game.js"></script>
+    
+    
+    <script src="game3d.js"></script>
 </body>
 </html>
